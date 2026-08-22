@@ -17,7 +17,18 @@ WORKERS = 8                     # how many files to fetch at the same time
 
 
 def build_file_index(years, sexes, age_codes):
-    """Construct the expected list of (year, sex, age, url, local_path) records."""
+    """Construct the expected list of (year, sex, age, url, local_path) records.
+
+    Args:
+        years: list of years to build URLs for, for example config.YEARS.
+        sexes: list of sex codes, "f" and "m". Totals are derived later, so "t"
+            is not downloaded.
+        age_codes: list of WorldPop age codes, for example config.AGE_CODES.
+
+    Returns:
+        List of dicts with the keys year, sex, age, url and path. Ordered by
+        year, then sex, then age, so every run produces the same order.
+    """
 
     records = []
 
@@ -47,7 +58,16 @@ def build_file_index(years, sexes, age_codes):
 
 
 def check_url(record):
-    """Ask the server about one file without downloading it. Used by the checker."""
+    """Ask the server about one file without downloading it. Used by the checker.
+
+    Args:
+        record: one file record from build_file_index.
+
+    Returns:
+        The same record, with three keys added: status (a short description such
+        as "HTTP 200"), available (True or False), and remote_size (the file size
+        in bytes, or None if the server did not report it).
+    """
 
     try:
         # HEAD returns the headers only, so this is fast even for a large raster.
@@ -71,7 +91,17 @@ def check_url(record):
 
 
 def check_availability(index, logger):
-    """HEAD each URL, return present and missing records, log the missing ones."""
+    """HEAD each URL, return present and missing records, log the missing ones.
+
+    Args:
+        index: list of file records from build_file_index.
+        logger: logger from utils.get_logger. Every missing file gets a line.
+
+    Returns:
+        Tuple of (present, missing) record lists, both in the original order.
+        Records in present carry remote_size, which download_all uses to check
+        that what it saved is the full file.
+    """
 
     logger.info("Checking availability of %d WorldPop files", len(index))
 
@@ -109,7 +139,17 @@ def check_availability(index, logger):
 
 
 def download_one(record, logger):
-    """Download a single raster. Returns 'cached', 'downloaded' or 'failed'."""
+    """Download a single raster. Returns 'cached', 'downloaded' or 'failed'.
+
+    Args:
+        record: one file record, ideally carrying remote_size from check_url.
+        logger: logger from utils.get_logger, used for retries and failures.
+
+    Returns:
+        One of three words: "cached" if the file was already on disk at the
+        right size, "downloaded" if it was fetched now, or "failed" if all
+        MAX_TRIES attempts failed.
+    """
 
     path = record["path"]
     expected_size = record.get("remote_size")
@@ -164,7 +204,18 @@ def download_one(record, logger):
 
 
 def download_all(records, logger, max_workers=WORKERS):
-    """Download in parallel, skipping any file already cached on disk."""
+    """Download in parallel, skipping any file already cached on disk.
+
+    Args:
+        records: list of available file records, from check_availability.
+        logger: logger from utils.get_logger.
+        max_workers: how many files to fetch at the same time.
+
+    Returns:
+        Tuple of (good, bad) record lists. good holds everything now usable on
+        disk, cached or freshly downloaded. bad holds the failures, so the
+        pipeline can decide whether to carry on without them.
+    """
 
     logger.info("Downloading %d files to %s", len(records), config.RAW_DIR)
 
@@ -211,7 +262,20 @@ def download_all(records, logger, max_workers=WORKERS):
 
 
 def fetch_boundaries(logger):
-    """Download and unzip the GADM level 2 GeoJSON if not already cached."""
+    """Download and unzip the GADM level 2 GeoJSON if not already cached.
+
+    Args:
+        logger: logger from utils.get_logger.
+
+    Returns:
+        Path to gadm41_KEN_2.json in the boundaries folder. Note this is the
+        level 2 file, 300 constituencies, which is dissolved up to the 47
+        counties later.
+
+    Raises:
+        FileNotFoundError: if the expected GeoJSON is not inside the archive,
+            which would mean GADM changed its file naming.
+    """
 
     config.BOUNDARY_DIR.mkdir(parents=True, exist_ok=True)
     geojson_path = config.BOUNDARY_DIR / "gadm41_KEN_2.json"

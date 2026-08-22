@@ -3,7 +3,17 @@ import logging
 
 
 def get_logger(name, log_path):
-    """Return a logger writing to both console and a validation log file."""
+    """Return a logger writing to both console and a validation log file.
+
+    Args:
+        name: logger name. Calling this twice with the same name returns the
+            same logger rather than adding a second set of handlers.
+        log_path: Path to the log file. Its folder is created if missing.
+
+    Returns:
+        A logging.Logger at INFO level, writing to the console and appending to
+        the log file.
+    """
 
     # Make sure the logs folder exists before the file handler opens a file in it.
     log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -36,7 +46,14 @@ def get_logger(name, log_path):
 
 
 def human_size(n_bytes):
-    """Turn a byte count into something readable, for example 1.6 MB."""
+    """Turn a byte count into something readable, for example 1.6 MB.
+
+    Args:
+        n_bytes: size in bytes.
+
+    Returns:
+        String with one decimal place and a unit, for example "306.6 MB".
+    """
 
     for unit in ["B", "KB", "MB", "GB"]:
         # Once the number is under 1024 we are in the right unit, so stop here.
