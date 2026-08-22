@@ -138,8 +138,8 @@ def test_sex_ratio_is_males_per_hundred_females():
 def test_proportions_are_shares_of_total(simple_table):
     """Proportions are each band over the total population, as a percentage."""
     # 400 / 4000 * 100 = 10, and 1200 / 4000 * 100 = 30
-    assert simple_table["proportion_children"] == pytest.approx(10.0)
-    assert simple_table["proportion_elderly"] == pytest.approx(30.0)
+    assert simple_table["pct_children"] == pytest.approx(10.0)
+    assert simple_table["pct_elderly"] == pytest.approx(30.0)
 
 
 def test_population_density_uses_area(simple_table):
@@ -179,8 +179,8 @@ def test_empty_county_gives_nan_not_infinity():
 
     assert result["total_population"] == 0
     assert np.isnan(result["sex_ratio"])
-    assert np.isnan(result["proportion_children"])
-    assert np.isnan(result["proportion_elderly"])
+    assert np.isnan(result["pct_children"])
+    assert np.isnan(result["pct_elderly"])
 
 
 # ==================== identities on the real output ====================
@@ -231,8 +231,8 @@ def test_real_indicators_are_in_plausible_ranges():
     assert (table["total_population"] >= 0).all()
 
     # Percentages that are shares of a total cannot exceed 100.
-    assert table["proportion_children"].between(0, 100).all()
-    assert table["proportion_elderly"].between(0, 100).all()
+    assert table["pct_children"].between(0, 100).all()
+    assert table["pct_elderly"].between(0, 100).all()
 
     # Kenya's national total should sit in the tens of millions each year.
     by_year = table.groupby("year")["total_population"].sum()

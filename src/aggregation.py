@@ -242,11 +242,12 @@ def derive_indicators(long_df):
         table["female"] > 0, table["male"] / table["female"] * 100, np.nan
     )
 
-    # Shares of the total population, which are what the dashboard maps.
-    table["proportion_children"] = np.where(
+    # Shares of the total population, which are what the dashboard maps. Named
+    # pct_ to match the column names the required output CSV asks for.
+    table["pct_children"] = np.where(
         total > 0, table["children_under_5"] / total * 100, np.nan
     )
-    table["proportion_elderly"] = np.where(
+    table["pct_elderly"] = np.where(
         total > 0, table["elderly_65plus"] / total * 100, np.nan
     )
 
