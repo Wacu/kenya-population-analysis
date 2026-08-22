@@ -20,15 +20,22 @@ SUMMARY
 ENTRY LOG
 
 [Setup] Repository scaffolding
-Tool: Claude
-Use: Asked for a bootstrap script to create the project directory
-     structure, .gitignore, requirements.txt, module stubs with
-     docstrings, and config constants for the WorldPop URL pattern
-     and age band groupings. Also generated tests/test_config.py.
-Prompt: "Lets start by setting up my local repo with the expected
-     structure", followed by "adding notebooks folder for exploration,
-     keep tests as well"
-Review: Ran pytest to confirm the four config tests pass. Verified the
-     WorldPop URL pattern resolves by requesting one file directly
-     before building the download loop. Checked .gitignore actually
-     excludes myenv/ and *.tif with git status before the first commit.
+
+Tool used: Claude.
+
+What I used it for: I asked it to write a one off script that creates
+the folder structure, the .gitignore, requirements.txt, and empty
+module files with docstrings describing what each function should do.
+I also asked it to write the tests that check my age band definitions.
+It did not write any of the pipeline logic. The stubs were empty when
+I started filling them in.
+
+Prompts I sent:
+  "Set up my local repo with this []  expected structure"
+  "also add notebooks folder for exploration, keep tests as well"
+
+How I checked the output: I ran pytest and confirmed the four config
+tests pass. I opened one WorldPop file URL in the browser to confirm
+the naming pattern in config.py is right before I wrote the download
+code around it. I ran git status before my first commit to make sure
+myenv and the .tif files were actually being ignored.
