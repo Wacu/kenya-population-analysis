@@ -7,11 +7,11 @@ from src import config
 # sex is worth a warning. It is a smell test, not a hard rule, so nothing is
 # rejected on the strength of it.
 #
-# Set deliberately tight. Measured against the 200 downloaded rasters the real
-# maximum is about 1900 people per pixel, in the child bands over central
-# Nairobi, so this threshold warns on roughly 80 of the 200 files. The warnings
-# are expected, they are there to be skimmed rather than acted on one by one.
-MAX_PLAUSIBLE_PER_PIXEL = 600
+# Measured against the 200 downloaded rasters: the real maximum is 1904 people
+# per pixel, in the child bands over central Nairobi. At 1200 about 29 of the
+# 200 files warn, which are the genuinely dense Nairobi pixels rather than
+# errors. Anything above 2000 would be outside what this data can produce.
+MAX_PLAUSIBLE_PER_PIXEL = 1200
 
 
 def validate_age_sex_coverage(records, logger):
