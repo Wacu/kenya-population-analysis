@@ -295,3 +295,300 @@
 2026-08-22 12:47:31 INFO       2024 national total 55,874,916
 2026-08-22 12:47:31 INFO       2025 national total 56,972,028
 2026-08-22 12:47:31 INFO     Figures written: raster_map_children_under_5_2025.png, national_population_2021_2025.png, children_under_5_vs_area_2025.png
+2026-08-22 12:56:34 INFO     ======================================================================
+2026-08-22 12:56:34 INFO     Kenya population pipeline starting
+2026-08-22 12:56:34 INFO     DECISIONS TAKEN ON DATA QUALITY
+2026-08-22 12:56:34 INFO        1. Source: 1km_ua/constrained. The brief says unconstrained in prose but its path says constrained, and the path is specific. 'ua' means UN adjusted.
+2026-08-22 12:56:34 INFO        2. Only the f and m rasters are downloaded. Totals are derived as f + m, so the t files would be a redundant 100 extra downloads.
+2026-08-22 12:56:34 INFO        3. Children under 5 is age codes 00 and 01 added together. WorldPop splits the under fives into under 1 and ages 1 to 4, so taking one code alone would miss every infant.
+2026-08-22 12:56:34 INFO        4. Nodata is -99999 and is masked out before any sum. Left unmasked, county totals come out around minus 83 billion.
+2026-08-22 12:56:34 INFO        5. GADM level 2 is 300 constituencies, not counties. The 47 counties are in NAME_1, so level 2 is dissolved up one level.
+2026-08-22 12:56:34 INFO        6. County names are kept exactly as GADM writes them, so HomaBay and TaitaTaveta keep their unspaced form rather than being silently renamed.
+2026-08-22 12:56:34 INFO        7. Zone grid uses all_touched=True. With centre only assignment 0.264 per cent of people fall in no county at all, mostly coast and border; this brings that down to 0.022 per cent. The cost is that a pixel straddling two counties is credited to one of them. Each pixel is still in exactly one zone, so nobody is double counted.
+2026-08-22 12:56:34 INFO        8. Dependency ratio is (under 5 + 65 and over) / working age, per the brief. That leaves ages 5 to 14 out of the numerator, unlike the standard 0 to 14 definition, so those people are reported separately as population_5_14.
+2026-08-22 12:56:34 INFO        9. Every ratio guards its denominator and yields NaN rather than infinity, so an empty county cannot break the dashboard colour scales.
+2026-08-22 12:56:34 INFO       10. A raster whose per-pixel maximum exceeds 1200 people is logged as a warning, not rejected. The true maximum in this data is about 1904 people in dense Nairobi pixels, so roughly 29 of the 200 files warn and those warnings are expected.
+2026-08-22 12:56:34 INFO       11. Files already on disk at the right byte size are not downloaded again, and an interrupted download is left as a .part file so it is never mistaken for a complete raster.
+2026-08-22 12:56:34 INFO     ----------------------------------------------------------------------
+2026-08-22 12:56:34 INFO     STEP 1 of 7: boundaries
+2026-08-22 12:56:34 INFO     Boundaries already cached at D:\Automation\kenya-population-analysis\data\boundaries\gadm41_KEN_2.json
+2026-08-22 12:56:34 INFO     Read 300 level 2 units (Constituency)
+2026-08-22 12:56:35 INFO     Dissolved to 47 counties
+2026-08-22 12:56:35 INFO     Found 47 rows in column 'county'
+2026-08-22 12:56:35 INFO     County names: Baringo, Bomet, Bungoma, Busia, Elgeyo-Marakwet, Embu, Garissa, HomaBay, Isiolo, Kajiado, Kakamega, Kericho, Kiambu, Kilifi, Kirinyaga, Kisii, Kisumu, Kitui, Kwale, Laikipia, Lamu, Machakos, Makueni, Mandera, Marsabit, Meru, Migori, Mombasa, Murang'a, Nairobi, Nakuru, Nandi, Narok, Nyamira, Nyandarua, Nyeri, Samburu, Siaya, TaitaTaveta, TanaRiver, Tharaka-Nithi, TransNzoia, Turkana, UasinGishu, Vihiga, Wajir, WestPokot
+2026-08-22 12:56:35 INFO     County validation passed: 47 clean, unique counties
+2026-08-22 12:56:35 INFO     STEP 2 of 7: file index
+2026-08-22 12:56:35 INFO     Expecting 200 rasters
+2026-08-22 12:56:35 INFO     STEP 3 of 7: availability and download
+2026-08-22 12:56:35 INFO     Checking availability of 200 WorldPop files
+2026-08-22 12:57:15 INFO     200 of 200 files available
+2026-08-22 12:57:15 INFO     Downloading 200 files to D:\Automation\kenya-population-analysis\data\raw
+2026-08-22 12:57:15 INFO     Downloaded 0, already cached 200, failed 0. 306.6 MB on disk.
+2026-08-22 12:57:15 INFO     Checking age and sex coverage across 200 records
+2026-08-22 12:57:15 INFO     Coverage complete: both sexes present for all 20 age bands in all 5 years
+2026-08-22 12:57:15 INFO     STEP 4 of 7: spatial alignment
+2026-08-22 12:57:15 INFO     Boundary CRS EPSG:4326, raster CRS EPSG:4326
+2026-08-22 12:57:15 INFO     CRS match, no reprojection needed
+2026-08-22 12:57:15 INFO     Zone grid built: (1173, 959), 688990 pixels fall inside a county
+2026-08-22 12:57:15 INFO     STEP 5 of 7: aggregation
+2026-08-22 12:57:15 INFO     Aggregating 200 rasters over 47 counties
+2026-08-22 12:57:15 INFO     ken_f_00_2021_CN_1km_R2024B_UA_v1.tif: sum 700184.0, min 0.0, max 298.7
+2026-08-22 12:57:15 INFO     ken_f_01_2021_CN_1km_R2024B_UA_v1.tif: sum 2745193.0, min 0.0, max 1171.1
+2026-08-22 12:57:15 WARNING  HIGH maximum in ken_f_05_2021_CN_1km_R2024B_UA_v1.tif, 1341.9 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:15 INFO     ken_f_05_2021_CN_1km_R2024B_UA_v1.tif: sum 3399746.0, min 0.0, max 1341.9
+2026-08-22 12:57:15 INFO     ken_f_10_2021_CN_1km_R2024B_UA_v1.tif: sum 3371417.0, min 0.0, max 1112.3
+2026-08-22 12:57:15 INFO     ken_f_15_2021_CN_1km_R2024B_UA_v1.tif: sum 2976323.0, min 0.0, max 764.8
+2026-08-22 12:57:15 INFO     ken_f_20_2021_CN_1km_R2024B_UA_v1.tif: sum 2547625.0, min 0.0, max 1045.6
+2026-08-22 12:57:15 INFO     ken_f_25_2021_CN_1km_R2024B_UA_v1.tif: sum 2194772.0, min 0.0, max 1004.1
+2026-08-22 12:57:15 INFO     ken_f_30_2021_CN_1km_R2024B_UA_v1.tif: sum 1936878.0, min 0.0, max 783.6
+2026-08-22 12:57:15 INFO     ken_f_35_2021_CN_1km_R2024B_UA_v1.tif: sum 1577833.0, min 0.0, max 614.2
+2026-08-22 12:57:16 INFO     ken_f_40_2021_CN_1km_R2024B_UA_v1.tif: sum 1262203.0, min 0.0, max 403.8
+2026-08-22 12:57:16 INFO     ken_f_45_2021_CN_1km_R2024B_UA_v1.tif: sum 1023344.0, min 0.0, max 316.5
+2026-08-22 12:57:16 INFO     ken_f_50_2021_CN_1km_R2024B_UA_v1.tif: sum 823005.0, min 0.0, max 266.4
+2026-08-22 12:57:16 INFO     ken_f_55_2021_CN_1km_R2024B_UA_v1.tif: sum 636297.0, min 0.0, max 198.9
+2026-08-22 12:57:16 INFO     ken_f_60_2021_CN_1km_R2024B_UA_v1.tif: sum 460510.0, min 0.0, max 134.7
+2026-08-22 12:57:16 INFO     ken_f_65_2021_CN_1km_R2024B_UA_v1.tif: sum 306107.0, min 0.0, max 87.7
+2026-08-22 12:57:16 INFO     ken_f_70_2021_CN_1km_R2024B_UA_v1.tif: sum 207592.0, min 0.0, max 56.7
+2026-08-22 12:57:16 INFO     ken_f_75_2021_CN_1km_R2024B_UA_v1.tif: sum 141992.0, min 0.0, max 34.8
+2026-08-22 12:57:16 INFO     ken_f_80_2021_CN_1km_R2024B_UA_v1.tif: sum 95740.0, min 0.0, max 23.1
+2026-08-22 12:57:16 INFO     ken_f_85_2021_CN_1km_R2024B_UA_v1.tif: sum 53317.0, min 0.0, max 9.0
+2026-08-22 12:57:16 INFO     ken_f_90_2021_CN_1km_R2024B_UA_v1.tif: sum 34033.0, min 0.0, max 8.0
+2026-08-22 12:57:16 INFO       aggregated 20 of 200 rasters
+2026-08-22 12:57:16 INFO     ken_m_00_2021_CN_1km_R2024B_UA_v1.tif: sum 710947.0, min 0.0, max 268.9
+2026-08-22 12:57:16 INFO     ken_m_01_2021_CN_1km_R2024B_UA_v1.tif: sum 2785330.0, min 0.0, max 1053.5
+2026-08-22 12:57:16 WARNING  HIGH maximum in ken_m_05_2021_CN_1km_R2024B_UA_v1.tif, 1352.8 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:16 INFO     ken_m_05_2021_CN_1km_R2024B_UA_v1.tif: sum 3448304.0, min 0.0, max 1352.8
+2026-08-22 12:57:16 WARNING  HIGH maximum in ken_m_10_2021_CN_1km_R2024B_UA_v1.tif, 1463.1 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:16 INFO     ken_m_10_2021_CN_1km_R2024B_UA_v1.tif: sum 3399953.0, min 0.0, max 1463.1
+2026-08-22 12:57:16 INFO     ken_m_15_2021_CN_1km_R2024B_UA_v1.tif: sum 2942858.0, min 0.0, max 1125.3
+2026-08-22 12:57:16 INFO     ken_m_20_2021_CN_1km_R2024B_UA_v1.tif: sum 2438795.0, min 0.0, max 873.7
+2026-08-22 12:57:16 INFO     ken_m_25_2021_CN_1km_R2024B_UA_v1.tif: sum 2099825.0, min 0.0, max 981.8
+2026-08-22 12:57:16 INFO     ken_m_30_2021_CN_1km_R2024B_UA_v1.tif: sum 1935298.0, min 0.0, max 870.9
+2026-08-22 12:57:16 INFO     ken_m_35_2021_CN_1km_R2024B_UA_v1.tif: sum 1636941.9, min 0.0, max 678.0
+2026-08-22 12:57:16 INFO     ken_m_40_2021_CN_1km_R2024B_UA_v1.tif: sum 1311508.0, min 0.0, max 485.3
+2026-08-22 12:57:16 INFO     ken_m_45_2021_CN_1km_R2024B_UA_v1.tif: sum 1043324.0, min 0.0, max 353.0
+2026-08-22 12:57:16 INFO     ken_m_50_2021_CN_1km_R2024B_UA_v1.tif: sum 818230.0, min 0.0, max 274.8
+2026-08-22 12:57:16 INFO     ken_m_55_2021_CN_1km_R2024B_UA_v1.tif: sum 609163.0, min 0.0, max 205.4
+2026-08-22 12:57:16 INFO     ken_m_60_2021_CN_1km_R2024B_UA_v1.tif: sum 417306.0, min 0.0, max 131.1
+2026-08-22 12:57:16 INFO     ken_m_65_2021_CN_1km_R2024B_UA_v1.tif: sum 260584.0, min 0.0, max 74.3
+2026-08-22 12:57:16 INFO     ken_m_70_2021_CN_1km_R2024B_UA_v1.tif: sum 180941.0, min 0.0, max 46.4
+2026-08-22 12:57:17 INFO     ken_m_75_2021_CN_1km_R2024B_UA_v1.tif: sum 97907.0, min 0.0, max 26.7
+2026-08-22 12:57:17 INFO     ken_m_80_2021_CN_1km_R2024B_UA_v1.tif: sum 51254.0, min 0.0, max 11.8
+2026-08-22 12:57:17 INFO     ken_m_85_2021_CN_1km_R2024B_UA_v1.tif: sum 27467.0, min 0.0, max 4.4
+2026-08-22 12:57:17 INFO     ken_m_90_2021_CN_1km_R2024B_UA_v1.tif: sum 16874.0, min 0.0, max 7.1
+2026-08-22 12:57:17 INFO       aggregated 40 of 200 rasters
+2026-08-22 12:57:17 INFO     ken_f_00_2022_CN_1km_R2024B_UA_v1.tif: sum 708646.0, min 0.0, max 308.2
+2026-08-22 12:57:17 INFO     ken_f_01_2022_CN_1km_R2024B_UA_v1.tif: sum 2745386.0, min 0.0, max 1194.0
+2026-08-22 12:57:17 WARNING  HIGH maximum in ken_f_05_2022_CN_1km_R2024B_UA_v1.tif, 1362.6 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:17 INFO     ken_f_05_2022_CN_1km_R2024B_UA_v1.tif: sum 3381955.0, min 0.0, max 1362.6
+2026-08-22 12:57:17 INFO     ken_f_10_2022_CN_1km_R2024B_UA_v1.tif: sum 3407553.0, min 0.0, max 1149.4
+2026-08-22 12:57:17 INFO     ken_f_15_2022_CN_1km_R2024B_UA_v1.tif: sum 3052356.2, min 0.0, max 801.8
+2026-08-22 12:57:17 INFO     ken_f_20_2022_CN_1km_R2024B_UA_v1.tif: sum 2626788.0, min 0.0, max 1134.2
+2026-08-22 12:57:17 INFO     ken_f_25_2022_CN_1km_R2024B_UA_v1.tif: sum 2237617.0, min 0.0, max 1077.9
+2026-08-22 12:57:17 INFO     ken_f_30_2022_CN_1km_R2024B_UA_v1.tif: sum 1975339.0, min 0.0, max 843.7
+2026-08-22 12:57:17 INFO     ken_f_35_2022_CN_1km_R2024B_UA_v1.tif: sum 1630596.0, min 0.0, max 671.5
+2026-08-22 12:57:17 INFO     ken_f_40_2022_CN_1km_R2024B_UA_v1.tif: sum 1305535.0, min 0.0, max 442.5
+2026-08-22 12:57:17 INFO     ken_f_45_2022_CN_1km_R2024B_UA_v1.tif: sum 1052844.0, min 0.0, max 320.7
+2026-08-22 12:57:17 INFO     ken_f_50_2022_CN_1km_R2024B_UA_v1.tif: sum 852255.0, min 0.0, max 271.9
+2026-08-22 12:57:17 INFO     ken_f_55_2022_CN_1km_R2024B_UA_v1.tif: sum 665538.0, min 0.0, max 205.5
+2026-08-22 12:57:17 INFO     ken_f_60_2022_CN_1km_R2024B_UA_v1.tif: sum 485575.0, min 0.0, max 140.4
+2026-08-22 12:57:17 INFO     ken_f_65_2022_CN_1km_R2024B_UA_v1.tif: sum 325279.0, min 0.0, max 92.2
+2026-08-22 12:57:17 INFO     ken_f_70_2022_CN_1km_R2024B_UA_v1.tif: sum 213496.0, min 0.0, max 57.7
+2026-08-22 12:57:17 INFO     ken_f_75_2022_CN_1km_R2024B_UA_v1.tif: sum 144301.0, min 0.0, max 35.1
+2026-08-22 12:57:17 INFO     ken_f_80_2022_CN_1km_R2024B_UA_v1.tif: sum 96543.0, min 0.0, max 23.1
+2026-08-22 12:57:17 INFO     ken_f_85_2022_CN_1km_R2024B_UA_v1.tif: sum 55131.0, min 0.0, max 9.1
+2026-08-22 12:57:17 INFO     ken_f_90_2022_CN_1km_R2024B_UA_v1.tif: sum 35287.0, min 0.0, max 8.4
+2026-08-22 12:57:17 INFO       aggregated 60 of 200 rasters
+2026-08-22 12:57:17 INFO     ken_m_00_2022_CN_1km_R2024B_UA_v1.tif: sum 719091.0, min 0.0, max 277.1
+2026-08-22 12:57:17 INFO     ken_m_01_2022_CN_1km_R2024B_UA_v1.tif: sum 2784212.0, min 0.0, max 1073.0
+2026-08-22 12:57:17 WARNING  HIGH maximum in ken_m_05_2022_CN_1km_R2024B_UA_v1.tif, 1373.0 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:17 INFO     ken_m_05_2022_CN_1km_R2024B_UA_v1.tif: sum 3430107.0, min 0.0, max 1373.0
+2026-08-22 12:57:17 WARNING  HIGH maximum in ken_m_10_2022_CN_1km_R2024B_UA_v1.tif, 1512.9 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:17 INFO     ken_m_10_2022_CN_1km_R2024B_UA_v1.tif: sum 3440270.8, min 0.0, max 1512.9
+2026-08-22 12:57:18 INFO     ken_m_15_2022_CN_1km_R2024B_UA_v1.tif: sum 3023203.0, min 0.0, max 1182.0
+2026-08-22 12:57:18 INFO     ken_m_20_2022_CN_1km_R2024B_UA_v1.tif: sum 2519041.0, min 0.0, max 946.0
+2026-08-22 12:57:18 INFO     ken_m_25_2022_CN_1km_R2024B_UA_v1.tif: sum 2130682.2, min 0.0, max 1045.3
+2026-08-22 12:57:18 INFO     ken_m_30_2022_CN_1km_R2024B_UA_v1.tif: sum 1960233.0, min 0.0, max 928.9
+2026-08-22 12:57:18 INFO     ken_m_35_2022_CN_1km_R2024B_UA_v1.tif: sum 1687366.0, min 0.0, max 737.0
+2026-08-22 12:57:18 INFO     ken_m_40_2022_CN_1km_R2024B_UA_v1.tif: sum 1359864.0, min 0.0, max 531.1
+2026-08-22 12:57:18 INFO     ken_m_45_2022_CN_1km_R2024B_UA_v1.tif: sum 1077500.0, min 0.0, max 385.0
+2026-08-22 12:57:18 INFO     ken_m_50_2022_CN_1km_R2024B_UA_v1.tif: sum 848807.1, min 0.0, max 280.5
+2026-08-22 12:57:18 INFO     ken_m_55_2022_CN_1km_R2024B_UA_v1.tif: sum 637846.0, min 0.0, max 212.2
+2026-08-22 12:57:18 INFO     ken_m_60_2022_CN_1km_R2024B_UA_v1.tif: sum 438937.0, min 0.0, max 136.2
+2026-08-22 12:57:18 INFO     ken_m_65_2022_CN_1km_R2024B_UA_v1.tif: sum 275481.0, min 0.0, max 77.7
+2026-08-22 12:57:18 INFO     ken_m_70_2022_CN_1km_R2024B_UA_v1.tif: sum 181867.0, min 0.0, max 46.2
+2026-08-22 12:57:18 INFO     ken_m_75_2022_CN_1km_R2024B_UA_v1.tif: sum 102299.0, min 0.0, max 27.6
+2026-08-22 12:57:18 INFO     ken_m_80_2022_CN_1km_R2024B_UA_v1.tif: sum 51561.0, min 0.0, max 12.8
+2026-08-22 12:57:18 INFO     ken_m_85_2022_CN_1km_R2024B_UA_v1.tif: sum 27797.0, min 0.0, max 4.4
+2026-08-22 12:57:18 INFO     ken_m_90_2022_CN_1km_R2024B_UA_v1.tif: sum 17225.0, min 0.0, max 7.8
+2026-08-22 12:57:18 INFO       aggregated 80 of 200 rasters
+2026-08-22 12:57:18 INFO     ken_f_00_2023_CN_1km_R2024B_UA_v1.tif: sum 716828.0, min 0.0, max 307.3
+2026-08-22 12:57:18 INFO     ken_f_01_2023_CN_1km_R2024B_UA_v1.tif: sum 2761054.0, min 0.0, max 1183.8
+2026-08-22 12:57:18 WARNING  HIGH maximum in ken_f_05_2023_CN_1km_R2024B_UA_v1.tif, 1397.5 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:18 INFO     ken_f_05_2023_CN_1km_R2024B_UA_v1.tif: sum 3378151.0, min 0.0, max 1397.5
+2026-08-22 12:57:18 WARNING  HIGH maximum in ken_f_10_2023_CN_1km_R2024B_UA_v1.tif, 1240.1 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:18 INFO     ken_f_10_2023_CN_1km_R2024B_UA_v1.tif: sum 3421485.0, min 0.0, max 1240.1
+2026-08-22 12:57:18 INFO     ken_f_15_2023_CN_1km_R2024B_UA_v1.tif: sum 3132103.0, min 0.0, max 884.0
+2026-08-22 12:57:18 INFO     ken_f_20_2023_CN_1km_R2024B_UA_v1.tif: sum 2709134.0, min 0.0, max 1155.1
+2026-08-22 12:57:18 INFO     ken_f_25_2023_CN_1km_R2024B_UA_v1.tif: sum 2295814.0, min 0.0, max 1092.6
+2026-08-22 12:57:18 INFO     ken_f_30_2023_CN_1km_R2024B_UA_v1.tif: sum 2016417.0, min 0.0, max 853.2
+2026-08-22 12:57:18 INFO     ken_f_35_2023_CN_1km_R2024B_UA_v1.tif: sum 1692736.0, min 0.0, max 692.0
+2026-08-22 12:57:18 INFO     ken_f_40_2023_CN_1km_R2024B_UA_v1.tif: sum 1354245.0, min 0.0, max 456.4
+2026-08-22 12:57:18 INFO     ken_f_45_2023_CN_1km_R2024B_UA_v1.tif: sum 1086768.0, min 0.0, max 327.3
+2026-08-22 12:57:18 INFO     ken_f_50_2023_CN_1km_R2024B_UA_v1.tif: sum 880752.9, min 0.0, max 278.1
+2026-08-22 12:57:19 INFO     ken_f_55_2023_CN_1km_R2024B_UA_v1.tif: sum 691612.0, min 0.0, max 211.9
+2026-08-22 12:57:19 INFO     ken_f_60_2023_CN_1km_R2024B_UA_v1.tif: sum 509507.0, min 0.0, max 146.2
+2026-08-22 12:57:19 INFO     ken_f_65_2023_CN_1km_R2024B_UA_v1.tif: sum 344845.0, min 0.0, max 97.1
+2026-08-22 12:57:19 INFO     ken_f_70_2023_CN_1km_R2024B_UA_v1.tif: sum 221900.0, min 0.0, max 59.7
+2026-08-22 12:57:19 INFO     ken_f_75_2023_CN_1km_R2024B_UA_v1.tif: sum 147277.0, min 0.0, max 35.6
+2026-08-22 12:57:19 INFO     ken_f_80_2023_CN_1km_R2024B_UA_v1.tif: sum 96446.0, min 0.0, max 23.0
+2026-08-22 12:57:19 INFO     ken_f_85_2023_CN_1km_R2024B_UA_v1.tif: sum 54780.0, min 0.0, max 9.1
+2026-08-22 12:57:19 INFO     ken_f_90_2023_CN_1km_R2024B_UA_v1.tif: sum 33960.0, min 0.0, max 8.5
+2026-08-22 12:57:19 INFO       aggregated 100 of 200 rasters
+2026-08-22 12:57:19 INFO     ken_m_00_2023_CN_1km_R2024B_UA_v1.tif: sum 727792.0, min 0.0, max 276.3
+2026-08-22 12:57:19 INFO     ken_m_01_2023_CN_1km_R2024B_UA_v1.tif: sum 2800917.0, min 0.0, max 1063.5
+2026-08-22 12:57:19 WARNING  HIGH maximum in ken_m_05_2023_CN_1km_R2024B_UA_v1.tif, 1470.5 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:19 INFO     ken_m_05_2023_CN_1km_R2024B_UA_v1.tif: sum 3425874.8, min 0.0, max 1470.5
+2026-08-22 12:57:19 WARNING  HIGH maximum in ken_m_10_2023_CN_1km_R2024B_UA_v1.tif, 1634.2 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:19 INFO     ken_m_10_2023_CN_1km_R2024B_UA_v1.tif: sum 3459852.0, min 0.0, max 1634.2
+2026-08-22 12:57:19 WARNING  HIGH maximum in ken_m_15_2023_CN_1km_R2024B_UA_v1.tif, 1309.1 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:19 INFO     ken_m_15_2023_CN_1km_R2024B_UA_v1.tif: sum 3115612.0, min 0.0, max 1309.1
+2026-08-22 12:57:19 INFO     ken_m_20_2023_CN_1km_R2024B_UA_v1.tif: sum 2611169.0, min 0.0, max 965.2
+2026-08-22 12:57:19 INFO     ken_m_25_2023_CN_1km_R2024B_UA_v1.tif: sum 2177702.0, min 0.0, max 1052.0
+2026-08-22 12:57:19 INFO     ken_m_30_2023_CN_1km_R2024B_UA_v1.tif: sum 1980236.0, min 0.0, max 927.2
+2026-08-22 12:57:19 INFO     ken_m_35_2023_CN_1km_R2024B_UA_v1.tif: sum 1739128.0, min 0.0, max 751.8
+2026-08-22 12:57:19 INFO     ken_m_40_2023_CN_1km_R2024B_UA_v1.tif: sum 1409779.0, min 0.0, max 545.5
+2026-08-22 12:57:19 INFO     ken_m_45_2023_CN_1km_R2024B_UA_v1.tif: sum 1113206.0, min 0.0, max 394.5
+2026-08-22 12:57:19 INFO     ken_m_50_2023_CN_1km_R2024B_UA_v1.tif: sum 878155.0, min 0.0, max 286.7
+2026-08-22 12:57:19 INFO     ken_m_55_2023_CN_1km_R2024B_UA_v1.tif: sum 664104.0, min 0.0, max 218.8
+2026-08-22 12:57:19 INFO     ken_m_60_2023_CN_1km_R2024B_UA_v1.tif: sum 462150.0, min 0.0, max 142.2
+2026-08-22 12:57:19 INFO     ken_m_65_2023_CN_1km_R2024B_UA_v1.tif: sum 292357.0, min 0.0, max 81.9
+2026-08-22 12:57:19 INFO     ken_m_70_2023_CN_1km_R2024B_UA_v1.tif: sum 184747.0, min 0.0, max 47.6
+2026-08-22 12:57:19 INFO     ken_m_75_2023_CN_1km_R2024B_UA_v1.tif: sum 109561.0, min 0.0, max 29.4
+2026-08-22 12:57:19 INFO     ken_m_80_2023_CN_1km_R2024B_UA_v1.tif: sum 52462.0, min 0.0, max 14.2
+2026-08-22 12:57:19 INFO     ken_m_85_2023_CN_1km_R2024B_UA_v1.tif: sum 26784.0, min 0.0, max 4.3
+2026-08-22 12:57:19 INFO     ken_m_90_2023_CN_1km_R2024B_UA_v1.tif: sum 16108.0, min 0.0, max 8.0
+2026-08-22 12:57:19 INFO       aggregated 120 of 200 rasters
+2026-08-22 12:57:20 INFO     ken_f_00_2024_CN_1km_R2024B_UA_v1.tif: sum 725176.0, min 0.0, max 365.4
+2026-08-22 12:57:20 WARNING  HIGH maximum in ken_f_01_2024_CN_1km_R2024B_UA_v1.tif, 1402.1 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:20 INFO     ken_f_01_2024_CN_1km_R2024B_UA_v1.tif: sum 2782186.0, min 0.0, max 1402.1
+2026-08-22 12:57:20 WARNING  HIGH maximum in ken_f_05_2024_CN_1km_R2024B_UA_v1.tif, 1599.0 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:20 INFO     ken_f_05_2024_CN_1km_R2024B_UA_v1.tif: sum 3384897.2, min 0.0, max 1599.0
+2026-08-22 12:57:20 WARNING  HIGH maximum in ken_f_10_2024_CN_1km_R2024B_UA_v1.tif, 1414.9 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:20 INFO     ken_f_10_2024_CN_1km_R2024B_UA_v1.tif: sum 3413821.0, min 0.0, max 1414.9
+2026-08-22 12:57:20 INFO     ken_f_15_2024_CN_1km_R2024B_UA_v1.tif: sum 3212188.0, min 0.0, max 1036.6
+2026-08-22 12:57:20 WARNING  HIGH maximum in ken_f_20_2024_CN_1km_R2024B_UA_v1.tif, 1281.8 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:20 INFO     ken_f_20_2024_CN_1km_R2024B_UA_v1.tif: sum 2787628.0, min 0.0, max 1281.8
+2026-08-22 12:57:20 WARNING  HIGH maximum in ken_f_25_2024_CN_1km_R2024B_UA_v1.tif, 1213.0 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:20 INFO     ken_f_25_2024_CN_1km_R2024B_UA_v1.tif: sum 2362752.0, min 0.0, max 1213.0
+2026-08-22 12:57:20 INFO     ken_f_30_2024_CN_1km_R2024B_UA_v1.tif: sum 2054916.0, min 0.0, max 940.7
+2026-08-22 12:57:20 INFO     ken_f_35_2024_CN_1km_R2024B_UA_v1.tif: sum 1754515.0, min 0.0, max 777.7
+2026-08-22 12:57:20 INFO     ken_f_40_2024_CN_1km_R2024B_UA_v1.tif: sum 1404259.1, min 0.0, max 514.1
+2026-08-22 12:57:20 INFO     ken_f_45_2024_CN_1km_R2024B_UA_v1.tif: sum 1123573.0, min 0.0, max 346.0
+2026-08-22 12:57:20 INFO     ken_f_50_2024_CN_1km_R2024B_UA_v1.tif: sum 909064.0, min 0.0, max 293.7
+2026-08-22 12:57:20 INFO     ken_f_55_2024_CN_1km_R2024B_UA_v1.tif: sum 717286.1, min 0.0, max 225.5
+2026-08-22 12:57:20 INFO     ken_f_60_2024_CN_1km_R2024B_UA_v1.tif: sum 533645.0, min 0.0, max 157.2
+2026-08-22 12:57:20 INFO     ken_f_65_2024_CN_1km_R2024B_UA_v1.tif: sum 364938.0, min 0.0, max 105.7
+2026-08-22 12:57:20 INFO     ken_f_70_2024_CN_1km_R2024B_UA_v1.tif: sum 231506.0, min 0.0, max 64.0
+2026-08-22 12:57:20 INFO     ken_f_75_2024_CN_1km_R2024B_UA_v1.tif: sum 151829.0, min 0.0, max 37.8
+2026-08-22 12:57:20 INFO     ken_f_80_2024_CN_1km_R2024B_UA_v1.tif: sum 96552.0, min 0.0, max 23.7
+2026-08-22 12:57:20 INFO     ken_f_85_2024_CN_1km_R2024B_UA_v1.tif: sum 54433.0, min 0.0, max 9.3
+2026-08-22 12:57:20 INFO     ken_f_90_2024_CN_1km_R2024B_UA_v1.tif: sum 33002.0, min 0.0, max 9.2
+2026-08-22 12:57:20 INFO       aggregated 140 of 200 rasters
+2026-08-22 12:57:20 INFO     ken_m_00_2024_CN_1km_R2024B_UA_v1.tif: sum 736203.0, min 0.0, max 328.4
+2026-08-22 12:57:20 WARNING  HIGH maximum in ken_m_01_2024_CN_1km_R2024B_UA_v1.tif, 1259.2 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:20 INFO     ken_m_01_2024_CN_1km_R2024B_UA_v1.tif: sum 2823236.0, min 0.0, max 1259.2
+2026-08-22 12:57:20 WARNING  HIGH maximum in ken_m_05_2024_CN_1km_R2024B_UA_v1.tif, 1681.4 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:20 INFO     ken_m_05_2024_CN_1km_R2024B_UA_v1.tif: sum 3432529.2, min 0.0, max 1681.4
+2026-08-22 12:57:20 WARNING  HIGH maximum in ken_m_10_2024_CN_1km_R2024B_UA_v1.tif, 1865.8 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:20 INFO     ken_m_10_2024_CN_1km_R2024B_UA_v1.tif: sum 3455735.0, min 0.0, max 1865.8
+2026-08-22 12:57:20 WARNING  HIGH maximum in ken_m_15_2024_CN_1km_R2024B_UA_v1.tif, 1541.4 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:20 INFO     ken_m_15_2024_CN_1km_R2024B_UA_v1.tif: sum 3207775.0, min 0.0, max 1541.4
+2026-08-22 12:57:20 INFO     ken_m_20_2024_CN_1km_R2024B_UA_v1.tif: sum 2701529.0, min 0.0, max 1073.9
+2026-08-22 12:57:20 INFO     ken_m_25_2024_CN_1km_R2024B_UA_v1.tif: sum 2237736.0, min 0.0, max 1162.4
+2026-08-22 12:57:21 INFO     ken_m_30_2024_CN_1km_R2024B_UA_v1.tif: sum 1998134.0, min 0.0, max 1009.4
+2026-08-22 12:57:21 INFO     ken_m_35_2024_CN_1km_R2024B_UA_v1.tif: sum 1787495.1, min 0.0, max 835.2
+2026-08-22 12:57:21 INFO     ken_m_40_2024_CN_1km_R2024B_UA_v1.tif: sum 1459866.1, min 0.0, max 611.3
+2026-08-22 12:57:21 INFO     ken_m_45_2024_CN_1km_R2024B_UA_v1.tif: sum 1151951.0, min 0.0, max 442.2
+2026-08-22 12:57:21 INFO     ken_m_50_2024_CN_1km_R2024B_UA_v1.tif: sum 907416.0, min 0.0, max 318.1
+2026-08-22 12:57:21 INFO     ken_m_55_2024_CN_1km_R2024B_UA_v1.tif: sum 689978.0, min 0.0, max 232.8
+2026-08-22 12:57:21 INFO     ken_m_60_2024_CN_1km_R2024B_UA_v1.tif: sum 485841.0, min 0.0, max 153.3
+2026-08-22 12:57:21 INFO     ken_m_65_2024_CN_1km_R2024B_UA_v1.tif: sum 309892.0, min 0.0, max 89.1
+2026-08-22 12:57:21 INFO     ken_m_70_2024_CN_1km_R2024B_UA_v1.tif: sum 188011.0, min 0.0, max 61.1
+2026-08-22 12:57:21 INFO     ken_m_75_2024_CN_1km_R2024B_UA_v1.tif: sum 117804.0, min 0.0, max 32.5
+2026-08-22 12:57:21 INFO     ken_m_80_2024_CN_1km_R2024B_UA_v1.tif: sum 54072.0, min 0.0, max 18.5
+2026-08-22 12:57:21 INFO     ken_m_85_2024_CN_1km_R2024B_UA_v1.tif: sum 25929.0, min 0.0, max 5.2
+2026-08-22 12:57:21 INFO     ken_m_90_2024_CN_1km_R2024B_UA_v1.tif: sum 15196.0, min 0.0, max 9.5
+2026-08-22 12:57:21 INFO       aggregated 160 of 200 rasters
+2026-08-22 12:57:21 INFO     ken_f_00_2025_CN_1km_R2024B_UA_v1.tif: sum 736237.0, min 0.0, max 371.6
+2026-08-22 12:57:21 WARNING  HIGH maximum in ken_f_01_2025_CN_1km_R2024B_UA_v1.tif, 1420.5 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:21 INFO     ken_f_01_2025_CN_1km_R2024B_UA_v1.tif: sum 2814195.0, min 0.0, max 1420.5
+2026-08-22 12:57:21 WARNING  HIGH maximum in ken_f_05_2025_CN_1km_R2024B_UA_v1.tif, 1640.6 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:21 INFO     ken_f_05_2025_CN_1km_R2024B_UA_v1.tif: sum 3391867.0, min 0.0, max 1640.6
+2026-08-22 12:57:21 WARNING  HIGH maximum in ken_f_10_2025_CN_1km_R2024B_UA_v1.tif, 1443.4 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:21 INFO     ken_f_10_2025_CN_1km_R2024B_UA_v1.tif: sum 3396027.0, min 0.0, max 1443.4
+2026-08-22 12:57:21 INFO     ken_f_15_2025_CN_1km_R2024B_UA_v1.tif: sum 3284491.0, min 0.0, max 1105.4
+2026-08-22 12:57:21 WARNING  HIGH maximum in ken_f_20_2025_CN_1km_R2024B_UA_v1.tif, 1301.4 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:21 INFO     ken_f_20_2025_CN_1km_R2024B_UA_v1.tif: sum 2863408.0, min 0.0, max 1301.4
+2026-08-22 12:57:21 WARNING  HIGH maximum in ken_f_25_2025_CN_1km_R2024B_UA_v1.tif, 1235.7 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:21 INFO     ken_f_25_2025_CN_1km_R2024B_UA_v1.tif: sum 2435196.0, min 0.0, max 1235.7
+2026-08-22 12:57:21 INFO     ken_f_30_2025_CN_1km_R2024B_UA_v1.tif: sum 2094883.0, min 0.0, max 950.7
+2026-08-22 12:57:21 INFO     ken_f_35_2025_CN_1km_R2024B_UA_v1.tif: sum 1815611.8, min 0.0, max 799.6
+2026-08-22 12:57:21 INFO     ken_f_40_2025_CN_1km_R2024B_UA_v1.tif: sum 1458546.0, min 0.0, max 531.6
+2026-08-22 12:57:21 INFO     ken_f_45_2025_CN_1km_R2024B_UA_v1.tif: sum 1163457.0, min 0.0, max 354.9
+2026-08-22 12:57:21 INFO     ken_f_50_2025_CN_1km_R2024B_UA_v1.tif: sum 936971.0, min 0.0, max 293.4
+2026-08-22 12:57:21 INFO     ken_f_55_2025_CN_1km_R2024B_UA_v1.tif: sum 742511.0, min 0.0, max 226.8
+2026-08-22 12:57:21 INFO     ken_f_60_2025_CN_1km_R2024B_UA_v1.tif: sum 557232.0, min 0.0, max 159.6
+2026-08-22 12:57:22 INFO     ken_f_65_2025_CN_1km_R2024B_UA_v1.tif: sum 384526.0, min 0.0, max 108.4
+2026-08-22 12:57:22 INFO     ken_f_70_2025_CN_1km_R2024B_UA_v1.tif: sum 240989.0, min 0.0, max 65.0
+2026-08-22 12:57:22 INFO     ken_f_75_2025_CN_1km_R2024B_UA_v1.tif: sum 157215.0, min 0.0, max 38.2
+2026-08-22 12:57:22 INFO     ken_f_80_2025_CN_1km_R2024B_UA_v1.tif: sum 96734.0, min 0.0, max 23.2
+2026-08-22 12:57:22 INFO     ken_f_85_2025_CN_1km_R2024B_UA_v1.tif: sum 53774.0, min 0.0, max 9.1
+2026-08-22 12:57:22 INFO     ken_f_90_2025_CN_1km_R2024B_UA_v1.tif: sum 31708.0, min 0.0, max 9.3
+2026-08-22 12:57:22 INFO       aggregated 180 of 200 rasters
+2026-08-22 12:57:22 INFO     ken_m_00_2025_CN_1km_R2024B_UA_v1.tif: sum 747248.0, min 0.0, max 351.6
+2026-08-22 12:57:22 WARNING  HIGH maximum in ken_m_01_2025_CN_1km_R2024B_UA_v1.tif, 1343.9 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:22 INFO     ken_m_01_2025_CN_1km_R2024B_UA_v1.tif: sum 2855929.0, min 0.0, max 1343.9
+2026-08-22 12:57:22 WARNING  HIGH maximum in ken_m_05_2025_CN_1km_R2024B_UA_v1.tif, 1735.0 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:22 INFO     ken_m_05_2025_CN_1km_R2024B_UA_v1.tif: sum 3439328.0, min 0.0, max 1735.0
+2026-08-22 12:57:22 WARNING  HIGH maximum in ken_m_10_2025_CN_1km_R2024B_UA_v1.tif, 1904.2 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:22 INFO     ken_m_10_2025_CN_1km_R2024B_UA_v1.tif: sum 3440730.0, min 0.0, max 1904.2
+2026-08-22 12:57:22 WARNING  HIGH maximum in ken_m_15_2025_CN_1km_R2024B_UA_v1.tif, 1622.1 people in one 1 km pixel for a single age and sex
+2026-08-22 12:57:22 INFO     ken_m_15_2025_CN_1km_R2024B_UA_v1.tif: sum 3291811.0, min 0.0, max 1622.1
+2026-08-22 12:57:22 INFO     ken_m_20_2025_CN_1km_R2024B_UA_v1.tif: sum 2791826.0, min 0.0, max 1094.3
+2026-08-22 12:57:22 INFO     ken_m_25_2025_CN_1km_R2024B_UA_v1.tif: sum 2306901.0, min 0.0, max 1180.8
+2026-08-22 12:57:22 INFO     ken_m_30_2025_CN_1km_R2024B_UA_v1.tif: sum 2016644.0, min 0.0, max 1007.2
+2026-08-22 12:57:22 INFO     ken_m_35_2025_CN_1km_R2024B_UA_v1.tif: sum 1830958.0, min 0.0, max 847.4
+2026-08-22 12:57:22 INFO     ken_m_40_2025_CN_1km_R2024B_UA_v1.tif: sum 1511105.0, min 0.0, max 627.7
+2026-08-22 12:57:22 INFO     ken_m_45_2025_CN_1km_R2024B_UA_v1.tif: sum 1193324.0, min 0.0, max 455.0
+2026-08-22 12:57:22 INFO     ken_m_50_2025_CN_1km_R2024B_UA_v1.tif: sum 936010.0, min 0.0, max 326.3
+2026-08-22 12:57:22 INFO     ken_m_55_2025_CN_1km_R2024B_UA_v1.tif: sum 715261.0, min 0.0, max 234.1
+2026-08-22 12:57:22 INFO     ken_m_60_2025_CN_1km_R2024B_UA_v1.tif: sum 509058.0, min 0.0, max 155.9
+2026-08-22 12:57:22 INFO     ken_m_65_2025_CN_1km_R2024B_UA_v1.tif: sum 327139.0, min 0.0, max 91.5
+2026-08-22 12:57:22 INFO     ken_m_70_2025_CN_1km_R2024B_UA_v1.tif: sum 190933.0, min 0.0, max 62.1
+2026-08-22 12:57:22 INFO     ken_m_75_2025_CN_1km_R2024B_UA_v1.tif: sum 126270.0, min 0.0, max 34.0
+2026-08-22 12:57:23 INFO     ken_m_80_2025_CN_1km_R2024B_UA_v1.tif: sum 56162.0, min 0.0, max 19.3
+2026-08-22 12:57:23 INFO     ken_m_85_2025_CN_1km_R2024B_UA_v1.tif: sum 25075.0, min 0.0, max 5.1
+2026-08-22 12:57:23 INFO     ken_m_90_2025_CN_1km_R2024B_UA_v1.tif: sum 14104.0, min 0.0, max 8.8
+2026-08-22 12:57:23 INFO       aggregated 200 of 200 rasters
+2026-08-22 12:57:23 INFO     Long table built: 9400 rows, 47 counties, 5 years
+2026-08-22 12:57:23 INFO     Wrote D:\Automation\kenya-population-analysis\data\processed\population_long.csv (9400 rows)
+2026-08-22 12:57:23 INFO     STEP 6 of 7: indicators
+2026-08-22 12:57:23 INFO     Wrote D:\Automation\kenya-population-analysis\data\processed\kenya_population_by_county.csv (235 rows, 12 columns) <- primary dataset
+2026-08-22 12:57:23 INFO     Wrote D:\Automation\kenya-population-analysis\data\processed\county_indicators.csv (235 rows, 17 columns)
+2026-08-22 12:57:23 INFO     STEP 7 of 7: figures
+2026-08-22 12:57:23 INFO     Drawing figures into D:\Automation\kenya-population-analysis\outputs\figures
+2026-08-22 12:57:23 INFO     Raster map: Female children under 5 in 2025, 2 age codes, 3550432 people
+2026-08-22 12:57:24 INFO     Wrote figure D:\Automation\kenya-population-analysis\outputs\figures\raster_map_children_under_5_2025.png
+2026-08-22 12:57:24 INFO     Timeseries: 2021 to 2025, 52717339 to 56972030 people
+2026-08-22 12:57:24 INFO     Wrote figure D:\Automation\kenya-population-analysis\outputs\figures\national_population_2021_2025.png
+2026-08-22 12:57:24 INFO     Scatter: 47 counties, area 267 to 75774 km2, log-log correlation -0.075
+2026-08-22 12:57:24 INFO     Wrote figure D:\Automation\kenya-population-analysis\outputs\figures\children_under_5_vs_area_2025.png
+2026-08-22 12:57:24 INFO     ----------------------------------------------------------------------
+2026-08-22 12:57:24 INFO     Done. 47 counties, 5 years, 200 rasters aggregated, 0 failed, 0 missing.
+2026-08-22 12:57:24 INFO       2021 national total 52,717,339
+2026-08-22 12:57:24 INFO       2022 national total 53,701,566
+2026-08-22 12:57:24 INFO       2023 national total 54,783,835
+2026-08-22 12:57:24 INFO       2024 national total 55,874,913
+2026-08-22 12:57:24 INFO       2025 national total 56,972,030
+2026-08-22 12:57:24 INFO     Figures written: raster_map_children_under_5_2025.png, national_population_2021_2025.png, children_under_5_vs_area_2025.png

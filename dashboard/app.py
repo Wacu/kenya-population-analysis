@@ -2,6 +2,16 @@
 
 Reads the CSV the pipeline produces, so run python src/pipeline.py first.
 """
+import sys
+from pathlib import Path
+
+# streamlit run puts this file's own folder on the import path, not the project
+# root, so "from src import ..." would fail. Add the root explicitly, which lets
+# the app be started with a plain: streamlit run dashboard/app.py
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 import geopandas as gpd
 import pandas as pd
 import plotly.express as px

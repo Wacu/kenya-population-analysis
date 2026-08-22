@@ -257,4 +257,28 @@ def derive_indicators(long_df):
         table["area_km2"] > 0, total / table["area_km2"], np.nan
     )
 
+    # ---- rounding ----
+    #
+    # Everything above is computed at full precision, and only the final table
+    # is rounded. Rounding first would push error into the ratios.
+    #
+    # Population counts go to whole people: a raster pixel holding 0.37 of a
+    # person is a modelled estimate, so reporting fractions of a person down to
+    # ten decimal places implies a precision the data does not have. Ratios and
+    # percentages keep two decimals, which is enough to rank counties.
+    people_columns = [
+        "total_population", "female", "male", "children_under_5",
+        "working_age", "elderly_65plus", "population_5_14",
+    ]
+    ratio_columns = [
+        "dependency_ratio", "child_dependency_ratio", "elderly_dependency_ratio",
+        "sex_ratio", "pct_children", "pct_elderly", "population_density",
+        "area_km2",
+    ]
+
+    for column in people_columns:
+        table[column] = table[column].round(0)
+    for column in ratio_columns:
+        table[column] = table[column].round(2)
+
     return table.sort_values(["county", "year"]).reset_index(drop=True)

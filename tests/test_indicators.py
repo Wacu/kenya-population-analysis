@@ -197,17 +197,19 @@ def test_county_totals_match_sum_of_age_bands():
         ["children_under_5", "population_5_14", "working_age", "elderly_65plus"]
     ].sum(axis=1)
 
-    # Population figures are floats summed from float32 rasters, so allow for
-    # floating point dust rather than demanding exact equality.
-    assert np.allclose(table["total_population"], bands, rtol=1e-9)
+    # The output is rounded to whole people, and each column is rounded on its
+    # own, so four bands can each move by up to half a person. Allow two people
+    # of slack rather than demanding exactness the rounding cannot give.
+    assert np.allclose(table["total_population"], bands, atol=2)
 
 
 @needs_output
 def test_real_totals_match_sex_split():
     """Total must also equal female plus male, since totals are derived that way."""
     table = pd.read_csv(INDICATOR_FILE)
+    # Two columns rounded independently, so allow one person of slack.
     assert np.allclose(
-        table["total_population"], table["female"] + table["male"], rtol=1e-9
+        table["total_population"], table["female"] + table["male"], atol=1
     )
 
 
