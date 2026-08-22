@@ -64,3 +64,28 @@ with hardcoded plausibility bands, 40 to 65 million for the national
 total and 80 to 130 for the sex ratio. Those were not sourced, so I
 checked them against KNBS 2019 census figures / changed the wording
 so they read as rough guides rather than validated thresholds.
+
+
+ENTRY LOG 3
+[Part 3.2] README UPDATE
+
+Tool used: Claude and Gemini
+
+What I used it for: I asked it to draft the README sections, the
+project description, public health context, setup, usage and data
+sources. I then asked it to condense the data sources section into a single
+paragraph.
+
+Prompts I sent:
+  "generate this for the readme" followed by the four section
+   headings I wanted
+  "Data sources?"
+  "put everything in one paragraph and shorten"
+
+How I checked the output: I read every line and rewrote anything that
+did not sound like me. The first draft included two invented
+statistics about the share of under fives in a county, which I removed
+because they were not taken from my own output. I checked the WorldPop
+URL pattern and the R2024B citation against the WorldPop site rather
+than taking them on trust. I confirmed the setup and usage commands
+actually work by following them on a clean checkout.
