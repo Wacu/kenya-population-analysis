@@ -24,5 +24,3 @@ logs/
 Thumbs.db
 .vscode/
 .idea/
-# claude code session history
-.remember/
