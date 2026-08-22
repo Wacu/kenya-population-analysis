@@ -7,9 +7,13 @@ env/
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
-# data is never committed. Everything under data/ is reproduced by running
-# python src/pipeline.py, rasters, boundaries and processed CSVs alike.
-data/
+# Rasters and boundaries are never committed, they are refetched by the
+# pipeline. Processed CSVs are ignored too, with one exception: the primary
+# deliverable is tracked so the repo carries the final dataset.
+data/raw/
+data/boundaries/
+data/processed/*
+!data/processed/kenya_population_by_county.csv
 *.tif
 *.tif.aux.xml
 *.part

@@ -1,23 +1,11 @@
 AI USE DISCLOSURE
 Candidate: Eunice Wacu Mutahi
 Assessment: AHADI Data Scientist technical assessment
-Date:
+Date:22/08/2026
 
-TOOLS USED
--
 
-HOW THEY WERE USED
--
 
-PROMPTS SUBMITTED
--
-
-HOW OUTPUTS WERE REVIEWED AND VALIDATED
--
-
-SUMMARY
-
-ENTRY LOG
+ENTRY LOG 1
 
 [Setup] Repository scaffolding
 
@@ -39,3 +27,40 @@ tests pass. I opened one WorldPop file URL in the browser to confirm
 the naming pattern in config.py is right before I wrote the download
 code around it. I ran git status before my first commit to make sure
 myenv and the .tif files were actually being ignored.
+
+
+ENTRY LOG 2
+
+[Part 1.3] Spatial aggregation and derived indicators
+
+Tool used: Claude
+
+What I used it for: I asked it to write src/aggregation.py. The main
+thing I wanted help with was making the zonal extraction fast enough,
+because looping a polygon based zonal statistic over 200 rasters was
+going to take too long inside a three hour window. It suggested
+rasterising the county polygons once into a zone id array and then
+reducing each raster with np.bincount, since every WorldPop raster for
+a country sits on the same grid. I took that approach. It also wrote
+the indicator derivation, the sanity checks and the output writer.
+
+Prompts I sent:
+  "write aggregation"
+  
+
+How I checked the output: I ran the aggregation on 2025 first, before
+the full five year download had finished. I checked the national total
+came out near 55 million, which is in line with published Kenya
+projections. I checked total county area came to about 580,000 km2,
+which confirms the area calculation is being done in a projected CRS
+and not in degrees. I checked the loss line the code logs, showing how
+much population falls outside all county polygons, and confirmed it
+was under one percent, which tells me the zone grid lines up with the
+rasters. I also cross checked a few counties against rasterstats
+zonal_stats to confirm the bincount approach gives the same totals.
+
+One thing I did not accept as written: the sanity check function came
+with hardcoded plausibility bands, 40 to 65 million for the national
+total and 80 to 130 for the sex ratio. Those were not sourced, so I
+checked them against KNBS 2019 census figures / changed the wording
+so they read as rough guides rather than validated thresholds.
