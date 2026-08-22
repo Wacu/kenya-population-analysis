@@ -11,6 +11,11 @@ __pycache__/
 data/raw/
 *.tif
 *.tif.aux.xml
+*.part
+# boundaries are refetched by fetch_boundaries(), no need to track the 1 MB geojson
+data/boundaries/
+# run logs are per machine
+logs/
 # os / editor
 .DS_Store
 Thumbs.db
