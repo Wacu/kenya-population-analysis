@@ -1,0 +1,23 @@
+# environments
+myenv/
+venv/
+.venv/
+env/
+# python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+# data caches (rasters are large, do not commit)
+data/raw/
+*.tif
+*.tif.aux.xml
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# claude code session history
+.remember/
+# keep processed outputs tracked, they are small
+!data/processed/*.csv
+!data/processed/*.txt

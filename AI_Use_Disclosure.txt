@@ -1,0 +1,34 @@
+AI USE DISCLOSURE
+Candidate: Eunice Wacu Mutahi
+Assessment: AHADI Data Scientist technical assessment
+Date:
+
+TOOLS USED
+-
+
+HOW THEY WERE USED
+-
+
+PROMPTS SUBMITTED
+-
+
+HOW OUTPUTS WERE REVIEWED AND VALIDATED
+-
+
+SUMMARY
+
+ENTRY LOG
+
+[Setup] Repository scaffolding
+Tool: Claude
+Use: Asked for a bootstrap script to create the project directory
+     structure, .gitignore, requirements.txt, module stubs with
+     docstrings, and config constants for the WorldPop URL pattern
+     and age band groupings. Also generated tests/test_config.py.
+Prompt: "Lets start by setting up my local repo with the expected
+     structure", followed by "adding notebooks folder for exploration,
+     keep tests as well"
+Review: Ran pytest to confirm the four config tests pass. Verified the
+     WorldPop URL pattern resolves by requesting one file directly
+     before building the download loop. Checked .gitignore actually
+     excludes myenv/ and *.tif with git status before the first commit.
